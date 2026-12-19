@@ -317,8 +317,8 @@ impl State {
     pub fn compute_zobrist(&self) -> u64 {
         let mut h = 0u64;
         // 盤上の駒
-        for sq in 0..81 {
-            if let Some(bp) = self.board[sq] {
+        for (sq, cell) in self.board.iter().enumerate() {
+            if let Some(bp) = cell {
                 h ^= ZOBRIST.board_hash(bp.owner, bp.piece_type, sq);
             }
         }
