@@ -164,16 +164,14 @@ impl DfpnSolver {
         let hand = &state.hands.attacker;
         for e in entries {
             // 証明駒チェック: 現在の持ち駒 >= 証明駒 → 詰み
-            if let Some(ref pp) = e.proof {
-                if hand_dominates(hand, pp) {
-                    return Some((0, INF, *pp, HAND_MAX));
-                }
+            if let Some(ref pp) = e.proof
+                && hand_dominates(hand, pp) {
+                return Some((0, INF, *pp, HAND_MAX));
             }
             // 反証駒チェック: 現在の持ち駒 <= 反証駒 → 不詰
-            if let Some(ref dp) = e.disproof {
-                if hand_dominates(dp, hand) {
-                    return Some((INF, 0, [0; 7], *dp));
-                }
+            if let Some(ref dp) = e.disproof
+                && hand_dominates(dp, hand) {
+                return Some((INF, 0, [0; 7], *dp));
             }
         }
         None
@@ -723,14 +721,12 @@ fn filter_moves_if_wasteful(
         let to_pos = Pos::new(m.to[0], m.to[1]);
         if is_between(ck_pos, kp, to_pos) {
             // 玉の移動は合駒ではないのでスキップしない
-            if let Some(from) = m.from {
-                if let Some(bp) = state.get(Pos::new(from[0], from[1])) {
-                    if bp.piece_type == PieceType::K {
+            if let Some(from) = m.from
+                && let Some(bp) = state.get(Pos::new(from[0], from[1]))
+                    && bp.piece_type == PieceType::K {
                         result.push(m.clone());
                         continue;
                     }
-                }
-            }
             let can_promote = ck_bp.piece_type.is_promotable()
                 && (promotion_zone(ck_bp.owner, ck_pos.y) || promotion_zone(ck_bp.owner, to_pos.y));
             let recapture = Move {

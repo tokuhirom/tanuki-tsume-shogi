@@ -101,21 +101,20 @@ fn run_generate(args: &[String]) {
     let mut all_puzzles: Vec<(u32, Vec<generate::Puzzle>)> = vec![];
 
     for (i, &mate_len) in ALL_MATE_LENGTHS.iter().enumerate() {
-        if let Some(only) = ga.only {
-            if mate_len != only {
-                // --only 指定時でも、延長法のためより短い手数の結果を読み込む
-                if mate_len < only {
-                    let file = format!("puzzles/{}.json", mate_len);
-                    if Path::new(&file).exists() {
-                        let data = fs::read_to_string(&file).unwrap_or_default();
-                        let loaded: Vec<generate::Puzzle> = serde_json::from_str(&data).unwrap_or_default();
-                        if !loaded.is_empty() {
-                            all_puzzles.push((mate_len, loaded));
-                        }
+        if let Some(only) = ga.only
+            && mate_len != only {
+            // --only 指定時でも、延長法のためより短い手数の結果を読み込む
+            if mate_len < only {
+                let file = format!("puzzles/{}.json", mate_len);
+                if Path::new(&file).exists() {
+                    let data = fs::read_to_string(&file).unwrap_or_default();
+                    let loaded: Vec<generate::Puzzle> = serde_json::from_str(&data).unwrap_or_default();
+                    if !loaded.is_empty() {
+                        all_puzzles.push((mate_len, loaded));
                     }
                 }
-                continue;
             }
+            continue;
         }
         let attempts = ga.attempts[i];
         let seeds = curated.get(&mate_len).cloned().unwrap_or_default();

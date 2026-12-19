@@ -424,9 +424,8 @@ fn is_move_promotion_legal(owner: Owner, t: PieceType, from_y: i8, to_y: i8, pro
 
 fn has_pawn_on_file(state: &State, owner: Owner, x: i8) -> bool {
     for y in 1..=9i8 {
-        if let Some(bp) = state.get(Pos::new(x, y)) {
-            if bp.owner == owner && bp.piece_type == PieceType::P { return true; }
-        }
+        if let Some(bp) = state.get(Pos::new(x, y))
+            && bp.owner == owner && bp.piece_type == PieceType::P { return true; }
     }
     false
 }
@@ -455,9 +454,8 @@ fn pseudo_moves_from(state: &State, pos: Pos, piece: BoardPiece) -> Vec<Move> {
         let (tx, ty) = transform_dir(owner, dx, dy);
         let np = Pos::new(pos.x + tx, pos.y + ty);
         if !np.is_valid() { continue; }
-        if let Some(target) = state.get(np) {
-            if target.owner == owner { continue; }
-        }
+        if let Some(target) = state.get(np)
+            && target.owner == owner { continue; }
         add_moves_for_target(&mut moves, owner, t, pos.x, pos.y, np.x, np.y);
     }
 
@@ -467,9 +465,8 @@ fn pseudo_moves_from(state: &State, pos: Pos, piece: BoardPiece) -> Vec<Move> {
         let mut ny = pos.y + ty;
         while Pos::new(nx, ny).is_valid() {
             let target = state.get(Pos::new(nx, ny));
-            if let Some(t_piece) = target {
-                if t_piece.owner == owner { break; }
-            }
+            if let Some(t_piece) = target
+                && t_piece.owner == owner { break; }
             add_moves_for_target(&mut moves, owner, t, pos.x, pos.y, nx, ny);
             if target.is_some() { break; }
             nx += tx;
@@ -481,9 +478,8 @@ fn pseudo_moves_from(state: &State, pos: Pos, piece: BoardPiece) -> Vec<Move> {
         let (tx, ty) = transform_dir(owner, dx, dy);
         let np = Pos::new(pos.x + tx, pos.y + ty);
         if !np.is_valid() { continue; }
-        if let Some(target) = state.get(np) {
-            if target.owner == owner { continue; }
-        }
+        if let Some(target) = state.get(np)
+            && target.owner == owner { continue; }
         moves.push(Move { from: Some([pos.x, pos.y]), to: [np.x, np.y], drop: None, promote: false });
     }
 
@@ -573,10 +569,9 @@ pub fn find_checkers(state: &State, king_owner: Owner) -> Vec<(Pos, BoardPiece)>
     for &(dx, dy) in &[(-1i8,-1),(0,-1),(1,-1),(-1,0),(1,0),(-1,1),(0,1),(1,1)] {
         let p = Pos::new(kp.x + dx, kp.y + dy);
         if !p.is_valid() { continue; }
-        if let Some(bp) = state.get(p) {
-            if bp.owner == attacker && can_step_to(bp.piece_type, attacker, p, kp) {
-                checkers.push((p, bp));
-            }
+        if let Some(bp) = state.get(p)
+            && bp.owner == attacker && can_step_to(bp.piece_type, attacker, p, kp) {
+            checkers.push((p, bp));
         }
     }
 
@@ -588,10 +583,9 @@ pub fn find_checkers(state: &State, king_owner: Owner) -> Vec<(Pos, BoardPiece)>
     for &(dx, dy) in &knight_offsets {
         let p = Pos::new(kp.x + dx, kp.y + dy);
         if !p.is_valid() { continue; }
-        if let Some(bp) = state.get(p) {
-            if bp.owner == attacker && bp.piece_type == PieceType::N {
-                checkers.push((p, bp));
-            }
+        if let Some(bp) = state.get(p)
+            && bp.owner == attacker && bp.piece_type == PieceType::N {
+            checkers.push((p, bp));
         }
     }
 
@@ -784,10 +778,9 @@ fn is_square_attacked(state: &State, target: Pos, attacker: Owner) -> bool {
     for &(dx, dy) in &[(-1i8,-1),(0,-1),(1,-1),(-1,0),(1,0),(-1,1),(0,1),(1,1)] {
         let p = Pos::new(target.x + dx, target.y + dy);
         if !p.is_valid() { continue; }
-        if let Some(bp) = state.get(p) {
-            if bp.owner == attacker && can_step_to(bp.piece_type, attacker, p, target) {
-                return true;
-            }
+        if let Some(bp) = state.get(p)
+            && bp.owner == attacker && can_step_to(bp.piece_type, attacker, p, target) {
+            return true;
         }
     }
 
@@ -800,10 +793,9 @@ fn is_square_attacked(state: &State, target: Pos, attacker: Owner) -> bool {
     for &(dx, dy) in &knight_offsets {
         let p = Pos::new(target.x + dx, target.y + dy);
         if !p.is_valid() { continue; }
-        if let Some(bp) = state.get(p) {
-            if bp.owner == attacker && (bp.piece_type == PieceType::N) {
-                return true;
-            }
+        if let Some(bp) = state.get(p)
+            && bp.owner == attacker && (bp.piece_type == PieceType::N) {
+            return true;
         }
     }
 
@@ -893,10 +885,9 @@ pub fn has_any_legal_move(state: &mut State) -> bool {
     for y in 1..=9i8 {
         for x in 1..=9i8 {
             let p = Pos::new(x, y);
-            if let Some(bp) = state.get(p) {
-                if bp.owner == owner {
-                    piece_positions.push((p, bp));
-                }
+            if let Some(bp) = state.get(p)
+                && bp.owner == owner {
+                piece_positions.push((p, bp));
             }
         }
     }
@@ -1013,10 +1004,9 @@ pub fn legal_board_moves(state: &mut State) -> Vec<Move> {
     for y in 1..=9i8 {
         for x in 1..=9i8 {
             let p = Pos::new(x, y);
-            if let Some(bp) = state.get(p) {
-                if bp.owner == owner {
-                    piece_positions.push((p, bp));
-                }
+            if let Some(bp) = state.get(p)
+                && bp.owner == owner {
+                piece_positions.push((p, bp));
             }
         }
     }
@@ -1118,10 +1108,9 @@ pub fn legal_check_moves(state: &mut State) -> Vec<Move> {
     for y in 1..=9i8 {
         for x in 1..=9i8 {
             let p = Pos::new(x, y);
-            if let Some(bp) = state.get(p) {
-                if bp.owner == owner {
-                    piece_positions.push((p, bp));
-                }
+            if let Some(bp) = state.get(p)
+                && bp.owner == owner {
+                piece_positions.push((p, bp));
             }
         }
     }
@@ -1249,11 +1238,9 @@ pub fn forced_mate_within(state: &mut State, plies: u32, memo: &mut FxHashMap<u6
                 let to_pos = Pos::new(m.to[0], m.to[1]);
                 if !is_between(ck_pos, kp, to_pos) { return false; }
                 // 玉の移動は合駒ではない
-                if let Some(from) = m.from {
-                    if let Some(bp) = state.get(Pos::new(from[0], from[1])) {
-                        if bp.piece_type == PieceType::K { return false; }
-                    }
-                }
+                if let Some(from) = m.from
+                    && let Some(bp) = state.get(Pos::new(from[0], from[1]))
+                    && bp.piece_type == PieceType::K { return false; }
                 let can_promote = ck_bp.piece_type.is_promotable()
                     && (promotion_zone(ck_bp.owner, ck_pos.y) || promotion_zone(ck_bp.owner, to_pos.y));
                 let recapture = Move {
@@ -1615,10 +1602,9 @@ impl InitialData {
 pub fn state_has_dead_end_pieces(state: &State) -> bool {
     for y in 1..=9i8 {
         for x in 1..=9i8 {
-            if let Some(piece) = state.get(Pos::new(x, y)) {
-                if piece_is_dead_end(piece.owner, piece.piece_type, y) {
-                    return true;
-                }
+            if let Some(piece) = state.get(Pos::new(x, y))
+                && piece_is_dead_end(piece.owner, piece.piece_type, y) {
+                return true;
             }
         }
     }

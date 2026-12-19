@@ -819,12 +819,11 @@ fn normalize_slider_distance(initial: InitialData, solution: Vec<Move>, mate_len
             ny += dy;
         }
 
-        if let Some((new_x, new_y)) = best_pos {
-            if new_x != px || new_y != py {
-                cand.pieces[idx].x = new_x;
-                cand.pieces[idx].y = new_y;
-                any_moved = true;
-            }
+        if let Some((new_x, new_y)) = best_pos
+            && (new_x != px || new_y != py) {
+            cand.pieces[idx].x = new_x;
+            cand.pieces[idx].y = new_y;
+            any_moved = true;
         }
     }
 
@@ -834,10 +833,9 @@ fn normalize_slider_distance(initial: InitialData, solution: Vec<Move>, mate_len
 
     // 一括で再検証（1回だけ）
     let mut cand_state = cand.to_state();
-    if let Some(new_sol) = validate_tsume_auto(&mut cand_state, mate_length) {
-        if new_sol.len() == mate_length as usize && !has_leftover_pieces(&cand, &new_sol) {
-            return (cand, new_sol);
-        }
+    if let Some(new_sol) = validate_tsume_auto(&mut cand_state, mate_length)
+        && new_sol.len() == mate_length as usize && !has_leftover_pieces(&cand, &new_sol) {
+        return (cand, new_sol);
     }
 
     // 検証失敗: 元のまま返す
@@ -1158,22 +1156,19 @@ pub fn generate_puzzles(seed: u64, mate_length: u32, attempts: u32, curated_seed
     if !extend_only {
         // Add curated puzzles
         for initial in curated_seeds {
-            if let Some((fin, sol, score)) = validate_and_prune(initial, mate_length) {
-                if add_result(fin.clone(), sol.clone(), score, &mut sig_set, &mut struct_set, &mut comp_count, &mut atk_comp_count) {
-                    results.push((fin, sol, score));
-                }
+            if let Some((fin, sol, score)) = validate_and_prune(initial, mate_length)
+                && add_result(fin.clone(), sol.clone(), score, &mut sig_set, &mut struct_set, &mut comp_count, &mut atk_comp_count) {
+                results.push((fin, sol, score));
             }
         }
 
         // Mirror curated
         for initial in curated_seeds {
             let mirrored = initial.mirror();
-            if basic_validity(&mirrored) {
-                if let Some((fin, sol, score)) = validate_and_prune(&mirrored, mate_length) {
-                    if add_result(fin.clone(), sol.clone(), score, &mut sig_set, &mut struct_set, &mut comp_count, &mut atk_comp_count) {
-                        results.push((fin, sol, score));
-                    }
-                }
+            if basic_validity(&mirrored)
+                && let Some((fin, sol, score)) = validate_and_prune(&mirrored, mate_length)
+                && add_result(fin.clone(), sol.clone(), score, &mut sig_set, &mut struct_set, &mut comp_count, &mut atk_comp_count) {
+                results.push((fin, sol, score));
             }
         }
     }
@@ -1235,9 +1230,8 @@ pub fn generate_puzzles(seed: u64, mate_length: u32, attempts: u32, curated_seed
 
             let source_mate = shorter_set[0].mate_length;
             // --extend-from 指定時は該当する手数からの延長のみ実行
-            if let Some(ef) = extend_from {
-                if source_mate != ef { continue; }
-            }
+            if let Some(ef) = extend_from
+                && source_mate != ef { continue; }
             // 延長する段数を計算（例: 5手詰→9手詰 = 2段延長）
             let extend_steps = ((mate_length - source_mate) / 2) as usize;
             if extend_steps == 0 { continue; }
@@ -1982,12 +1976,11 @@ mod tests {
             for attempt in 0..100 {
                 if validate_tried >= 20 { break; }
                 let rng_seed = (pi * 1000 + attempt) as u64 + 1;
-                if let Some(candidate) = backward::extend_candidate(rng_seed, &initial) {
-                    if !quick_reject(&candidate, mate_length) {
-                        validate_tried += 1;
-                        if validate_and_prune(&candidate, mate_length).is_some() {
-                            validated += 1;
-                        }
+                if let Some(candidate) = backward::extend_candidate(rng_seed, &initial)
+                    && !quick_reject(&candidate, mate_length) {
+                    validate_tried += 1;
+                    if validate_and_prune(&candidate, mate_length).is_some() {
+                        validated += 1;
                     }
                 }
             }

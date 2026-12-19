@@ -123,11 +123,9 @@ fn forced_mate_within_defender(state: &mut State, plies: u32, memo: &mut FxHashM
         let to_pos = Pos::new(m.to[0], m.to[1]);
         if !is_between(ck_pos, kp, to_pos) { return false; }
         // 玉の移動は合駒ではない
-        if let Some(from) = m.from {
-            if let Some(bp) = state.get(Pos::new(from[0], from[1])) {
-                if bp.piece_type == PieceType::K { return false; }
-            }
-        }
+        if let Some(from) = m.from
+            && let Some(bp) = state.get(Pos::new(from[0], from[1]))
+            && bp.piece_type == PieceType::K { return false; }
         let can_promote = ck_bp.piece_type.is_promotable()
             && (promotion_zone(Owner::Attacker, ck_pos.y)
                 || promotion_zone(Owner::Attacker, to_pos.y));
@@ -253,33 +251,32 @@ pub fn find_best_defense(state: &mut State, remaining_plies: u32) -> Option<Move
 
     for m in &moves {
         // 無駄合い判定（ドロップ・移動合い両対応）
-        if remaining_plies >= 2 {
-            if let (Some((ck_pos, ck_bp)), Some(kp)) = (&sliding_checker, def_king_pos) {
-                let to_pos = Pos::new(m.to[0], m.to[1]);
-                if is_between(*ck_pos, kp, to_pos) {
-                    // 玉の移動は合駒ではない
-                    let is_king_move = m.from.is_some_and(|from| {
-                        state.get(Pos::new(from[0], from[1]))
-                            .is_some_and(|bp| bp.piece_type == PieceType::K)
-                    });
-                    if !is_king_move {
-                        let can_promote = ck_bp.piece_type.is_promotable()
-                            && (promotion_zone(Owner::Attacker, ck_pos.y)
-                                || promotion_zone(Owner::Attacker, to_pos.y));
-                        let recapture = Move {
-                            from: Some([ck_pos.x, ck_pos.y]),
-                            to: [to_pos.x, to_pos.y],
-                            promote: can_promote,
-                            drop: None,
-                        };
-                        let undo1 = make_move(state, m);
-                        let undo2 = make_move(state, &recapture);
-                        let r = forced_mate_within(state, remaining_plies - 2, &mut memo);
-                        undo_move(state, &recapture, &undo2);
-                        undo_move(state, m, &undo1);
-                        if r.mate {
-                            continue; // 無駄合い → スキップ
-                        }
+        if remaining_plies >= 2
+            && let (Some((ck_pos, ck_bp)), Some(kp)) = (&sliding_checker, def_king_pos) {
+            let to_pos = Pos::new(m.to[0], m.to[1]);
+            if is_between(*ck_pos, kp, to_pos) {
+                // 玉の移動は合駒ではない
+                let is_king_move = m.from.is_some_and(|from| {
+                    state.get(Pos::new(from[0], from[1]))
+                        .is_some_and(|bp| bp.piece_type == PieceType::K)
+                });
+                if !is_king_move {
+                    let can_promote = ck_bp.piece_type.is_promotable()
+                        && (promotion_zone(Owner::Attacker, ck_pos.y)
+                            || promotion_zone(Owner::Attacker, to_pos.y));
+                    let recapture = Move {
+                        from: Some([ck_pos.x, ck_pos.y]),
+                        to: [to_pos.x, to_pos.y],
+                        promote: can_promote,
+                        drop: None,
+                    };
+                    let undo1 = make_move(state, m);
+                    let undo2 = make_move(state, &recapture);
+                    let r = forced_mate_within(state, remaining_plies - 2, &mut memo);
+                    undo_move(state, &recapture, &undo2);
+                    undo_move(state, m, &undo1);
+                    if r.mate {
+                        continue; // 無駄合い → スキップ
                     }
                 }
             }
