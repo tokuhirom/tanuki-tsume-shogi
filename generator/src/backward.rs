@@ -39,10 +39,9 @@ fn is_square_attacked_by(state: &State, target: Pos, attacker: Owner) -> bool {
     for &(dx, dy) in &knight_offsets {
         let p = Pos::new(target.x + dx, target.y + dy);
         if !p.is_valid() { continue; }
-        if let Some(bp) = state.get(p) {
-            if bp.owner == attacker && bp.piece_type == PieceType::N {
-                return true;
-            }
+        if let Some(bp) = state.get(p)
+            && bp.owner == attacker && bp.piece_type == PieceType::N {
+            return true;
         }
     }
     // スライド駒チェック
@@ -396,20 +395,17 @@ fn unwind_defender_move(rng: &mut Rng, state: &State) -> Option<State> {
     let dk_pos = state.king_pos(Owner::Defender)?;
     let mut candidates: Vec<(u32, State)> = Vec::new();
 
-    if let Some(s) = unwind_defender_king_move(rng, state, dk_pos) {
-        if let Some(score) = accept_defender_unwind(&s) {
-            candidates.push((score, s));
-        }
+    if let Some(s) = unwind_defender_king_move(rng, state, dk_pos)
+        && let Some(score) = accept_defender_unwind(&s) {
+        candidates.push((score, s));
     }
-    if let Some(s) = unwind_defender_capture(rng, state, dk_pos) {
-        if let Some(score) = accept_defender_unwind(&s) {
-            candidates.push((score, s));
-        }
+    if let Some(s) = unwind_defender_capture(rng, state, dk_pos)
+        && let Some(score) = accept_defender_unwind(&s) {
+        candidates.push((score, s));
     }
-    if let Some(s) = unwind_defender_interpose(rng, state, dk_pos) {
-        if let Some(score) = accept_defender_unwind(&s) {
-            candidates.push((score, s));
-        }
+    if let Some(s) = unwind_defender_interpose(rng, state, dk_pos)
+        && let Some(score) = accept_defender_unwind(&s) {
+        candidates.push((score, s));
     }
 
     if candidates.is_empty() {
@@ -684,25 +680,24 @@ fn find_checking_pieces(state: &State, king_pos: Pos) -> Vec<(Pos, BoardPiece)> 
     for &(dx, dy) in &[(-1i8,-1),(0,-1),(1,-1),(-1,0),(1,0),(-1,1),(0,1),(1,1)] {
         let p = Pos::new(king_pos.x + dx, king_pos.y + dy);
         if !p.is_valid() { continue; }
-        if let Some(bp) = state.get(p) {
-            if bp.owner == attacker {
-                // bp が king_pos を攻撃できるか
-                let mut found = false;
-                for &(sdx, sdy) in step_moves(bp.piece_type) {
+        if let Some(bp) = state.get(p)
+            && bp.owner == attacker {
+            // bp が king_pos を攻撃できるか
+            let mut found = false;
+            for &(sdx, sdy) in step_moves(bp.piece_type) {
+                let (tx, ty) = transform_dir(attacker, sdx, sdy);
+                if p.x + tx == king_pos.x && p.y + ty == king_pos.y {
+                    checkers.push((p, bp));
+                    found = true;
+                    break;
+                }
+            }
+            if !found {
+                for &(sdx, sdy) in extra_steps(bp.piece_type) {
                     let (tx, ty) = transform_dir(attacker, sdx, sdy);
                     if p.x + tx == king_pos.x && p.y + ty == king_pos.y {
                         checkers.push((p, bp));
-                        found = true;
                         break;
-                    }
-                }
-                if !found {
-                    for &(sdx, sdy) in extra_steps(bp.piece_type) {
-                        let (tx, ty) = transform_dir(attacker, sdx, sdy);
-                        if p.x + tx == king_pos.x && p.y + ty == king_pos.y {
-                            checkers.push((p, bp));
-                            break;
-                        }
                     }
                 }
             }
@@ -713,10 +708,9 @@ fn find_checking_pieces(state: &State, king_pos: Pos) -> Vec<(Pos, BoardPiece)> 
     for &(dx, dy) in &[(1i8, 2), (-1, 2)] {
         let p = Pos::new(king_pos.x + dx, king_pos.y + dy);
         if !p.is_valid() { continue; }
-        if let Some(bp) = state.get(p) {
-            if bp.owner == attacker && bp.piece_type == PieceType::N {
-                checkers.push((p, bp));
-            }
+        if let Some(bp) = state.get(p)
+            && bp.owner == attacker && bp.piece_type == PieceType::N {
+            checkers.push((p, bp));
         }
     }
 
